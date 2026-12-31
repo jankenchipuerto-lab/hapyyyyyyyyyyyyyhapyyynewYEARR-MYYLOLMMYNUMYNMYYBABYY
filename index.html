@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#170e24">
+  <title>For My Baby — Happy New Year</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "Segoe UI", "Trebuchet MS", sans-serif;
+      --pink: #ff91bb;
+      --cream: #fff8f1;
+      --ink: #59374a;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100svh;
+      margin: 0;
+      overflow-x: hidden;
+      color: white;
+      background: #170e24;
+      isolation: isolate;
+    }
+
+    .background-video,
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .background-video {
+      z-index: -2;
+      object-fit: cover;
+      background: #170e24;
+      pointer-events: none;
+    }
+
+    .backdrop {
+      z-index: -1;
+      background:
+        radial-gradient(ellipse at 50% 45%, rgb(33 17 42 / 25%), rgb(15 9 23 / 76%)),
+        linear-gradient(135deg, rgb(47 15 46 / 48%), rgb(13 20 42 / 57%));
+    }
+
+    .scene {
+      display: grid;
+      min-height: 100svh;
+      place-items: center;
+      padding: 28px 18px 54px;
+      text-align: center;
+    }
+
+    .greeting {
+      margin: 0 0 9px;
+      color: #ffe3ef;
+      font-size: clamp(1.65rem, 6vw, 3.25rem);
+      letter-spacing: .025em;
+      text-shadow: 0 3px 24px rgb(255 104 169 / 47%);
+    }
+
+    .subtitle {
+      margin: 0 0 31px;
+      color: #fff1f6;
+      font-size: clamp(.95rem, 2.8vw, 1.15rem);
+    }
+
+    .envelope-wrap {
+      position: relative;
+      width: min(440px, 86vw);
+      aspect-ratio: 1.58;
+      margin: 0 auto;
+      perspective: 1000px;
+    }
+
+    .envelope {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      border: 1px solid rgb(255 255 255 / 55%);
+      border-radius: 12px;
+      background: linear-gradient(145deg, #ffc1d3, #ee7da8);
+      box-shadow: 0 24px 70px rgb(0 0 0 / 35%), 0 0 40px rgb(255 125 181 / 16%);
+      cursor: pointer;
+      transition: transform .3s ease, filter .3s ease;
+    }
+
+    .envelope:hover { transform: translateY(-4px); filter: brightness(1.05); }
+    .envelope:focus-visible, .close-button:focus-visible {
+      outline: 3px solid white;
+      outline-offset: 5px;
+    }
+
+    .envelope-pocket {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(145deg, #ffbad1, #ed77a3);
+      clip-path: polygon(0 100%, 50% 42%, 100% 100%);
+      z-index: 3;
+    }
+
+    .envelope-side {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(35deg, #f49aba, #ffc4d8 55%, #ee83aa);
+      clip-path: polygon(0 0, 50% 53%, 0 100%);
+      z-index: 2;
+    }
+
+    .envelope-side.right {
+      background: linear-gradient(325deg, #ed82a9, #ffc4d8 55%, #f5a1bd);
+      clip-path: polygon(100% 0, 50% 53%, 100% 100%);
+    }
+
+    .envelope-flap {
+      position: absolute;
+      inset: 0 0 auto;
+      height: 58%;
+      transform-origin: top center;
+      background: linear-gradient(180deg, #ffd1df, #f59cba);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      z-index: 4;
+      transition: transform .72s cubic-bezier(.2, .75, .2, 1), z-index 0s .36s;
+    }
+
+    .seal {
+      position: absolute;
+      z-index: 5;
+      top: 47%;
+      left: 50%;
+      display: grid;
+      width: clamp(43px, 11vw, 56px);
+      aspect-ratio: 1;
+      place-items: center;
+      transform: translate(-50%, -50%);
+      border: 2px solid rgb(255 255 255 / 70%);
+      border-radius: 50%;
+      color: #fff7fb;
+      background: #d84e80;
+      box-shadow: 0 3px 10px rgb(105 26 57 / 25%);
+      font-size: clamp(1.2rem, 4vw, 1.6rem);
+      transition: opacity .25s ease;
+    }
+
+    .letter {
+      position: absolute;
+      z-index: 1;
+      inset: 4% 5%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow: hidden;
+      padding: clamp(17px, 4vw, 29px) clamp(17px, 5vw, 37px);
+      border: 1px solid rgb(156 101 119 / 18%);
+      border-radius: 9px;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at top left, rgb(255 215 227 / 75%), transparent 50%),
+        var(--cream);
+      box-shadow: 0 9px 28px rgb(0 0 0 / 19%);
+      opacity: 0;
+      text-align: left;
+      transform: translateY(28%);
+      transition: transform .75s cubic-bezier(.16, 1, .3, 1), opacity .35s ease;
+    }
+
+    .letter-heading {
+      flex: 0 0 auto;
+      margin: 0 0 12px;
+      color: #c64b78;
+      font-family: Georgia, serif;
+      font-size: clamp(1.1rem, 4vw, 1.5rem);
+      text-align: center;
+    }
+
+    .letter-copy {
+      width: 100%;
+      margin: 0;
+      overflow-y: auto;
+      padding-right: 7px;
+      font-size: clamp(.84rem, 2.8vw, 1rem);
+      line-height: 1.65;
+      scrollbar-color: #e48cab transparent;
+      white-space: pre-line;
+    }
+
+    .close-button {
+      flex: 0 0 auto;
+      margin-top: 12px;
+      padding: 8px 17px;
+      border: 0;
+      border-radius: 999px;
+      color: white;
+      background: #d85b88;
+      font: inherit;
+      font-size: .9rem;
+      cursor: pointer;
+    }
+
+    .envelope-wrap.is-open { z-index: 2; }
+
+    .envelope-wrap.is-open .envelope-flap {
+      z-index: 0;
+      transform: rotateX(180deg);
+    }
+
+    .envelope-wrap.is-open .seal { opacity: 0; }
+
+    .envelope-wrap.is-open .letter {
+      z-index: 6;
+      inset: auto 0;
+      top: 50%;
+      height: min(72svh, 610px);
+      opacity: 1;
+      transform: translateY(-50%);
+      transition-delay: .18s;
+    }
+
+    .hint {
+      margin: 24px 0 0;
+      color: rgb(255 255 255 / 88%);
+      font-size: .9rem;
+    }
+
+    .music-note {
+      position: fixed;
+      right: 12px;
+      bottom: 10px;
+      left: 12px;
+      margin: 0;
+      color: rgb(255 255 255 / 74%);
+      font-size: .72rem;
+      text-align: center;
+    }
+
+    .sparkle {
+      position: fixed;
+      z-index: -1;
+      color: #ffe3a8;
+      pointer-events: none;
+      animation: twinkle 2.8s ease-in-out infinite;
+    }
+
+    .sparkle.one { top: 18%; left: 12%; font-size: 19px; }
+    .sparkle.two { top: 29%; right: 12%; font-size: 14px; animation-delay: .8s; }
+    .sparkle.three { right: 18%; bottom: 20%; font-size: 20px; animation-delay: 1.4s; }
+    .sparkle.four { bottom: 25%; left: 15%; font-size: 13px; animation-delay: .4s; }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: .35; transform: scale(.8) rotate(0deg); }
+      50% { opacity: 1; transform: scale(1.2) rotate(18deg); }
+    }
+
+    @media (max-width: 480px) {
+      .scene { padding-top: 22px; }
+      .subtitle { margin-bottom: 25px; }
+      .envelope-wrap.is-open .letter { height: min(74svh, 610px); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <video class="background-video" id="backgroundVideo" autoplay muted playsinline aria-hidden="true"></video>
+  <audio id="backgroundAudio" preload="none" loop aria-label="Background audio"></audio>
+  <div class="backdrop" aria-hidden="true"></div>
+  <span class="sparkle one" aria-hidden="true">✦</span>
+  <span class="sparkle two" aria-hidden="true">✧</span>
+  <span class="sparkle three" aria-hidden="true">✦</span>
+  <span class="sparkle four" aria-hidden="true">✧</span>
+
+  <main class="scene">
+    <div>
+      <h1 class="greeting">Happy New Year, my baby! 💖</h1>
+      <p class="subtitle"></p>
+
+      <div class="envelope-wrap" id="envelopeWrap">
+        <button class="envelope" id="openButton" type="button" aria-expanded="false" aria-controls="loveLetter" aria-label="Open your New Year love letter">
+          <span class="envelope-side" aria-hidden="true"></span>
+          <span class="envelope-side right" aria-hidden="true"></span>
+          <span class="envelope-pocket" aria-hidden="true"></span>
+          <span class="envelope-flap" aria-hidden="true"></span>
+          <span class="seal" aria-hidden="true">♥</span>
+        </button>
+
+        <section class="letter" id="loveLetter" aria-label="New Year love letter" aria-hidden="true">
+          <h2 class="letter-heading">To my baby, with all my love 💌</h2>
+          <p class="letter-copy">HAIII MYY BABYY HAPPPPYYY NEW YEARRRR POOOOO!! THANK YOUU POO SA LAHATTT AND NAPAKA SAYA KOPO NA KASAMA KAA BUONG YEAR I HAVE A LOT OF MEMORIES KASAMA KA SOBRANG SAYA KONA IKAW YUNG SUMUSOPORTA SAKIN KAPAG WALANG WALA NAKO SALAMAT SA LAHAT NG MGA BINIGAY MONG TIWALA SAKIN AND SANA POOO NEXT YEARR IKAW PADINN AND SA SUSUNIOD PA WALANG KATAPUSAN MAHAL NA MAHAL KITA BABYYY NUIMUNMYY KOO I HOPE NA MAG GROW PATAYO KAHIT MABAGAL PROGRESS BASTA WALANG IWANAN AND I PROMISEE POO NA IKAW LANG LAGI BABYYY MAHAL NA MAHLLL KITAAAAAAAAAAA ILOVEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE YOUUUUUUUUUUUUUUUUUUUUUU SOOOOOOOOOOOOOOOOOOOO SOOOOOOOOOOOOOOOOOOO MUCHHHHHHYYYYYYYYYYYYYY MYYYYYYYYYYY BABYYYYYYYYYYY NUMNUMYYYYYYYYYYYYYY LOVEEEEEEEE YABBBBBBBBB GANDAAAAAAAAA KOOOOOOOOOOO MWAAAAAAAAAAAAAAAAAAAAAAAAAAAAHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH MWAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH,</p>
+          <button class="close-button" id="closeButton" type="button">Close letter 💗</button>
+        </section>
+      </div>
+      <p class="hint" id="hint">Tap the envelope to open it ✨</p>
+    </div>
+  </main>
+  <p class="music-note" id="videoNote" role="status" aria-live="polite"></p>
+  <p class="music-note" id="audioNote" role="status" aria-live="polite"></p>
+
+  <script>
+    const videoFiles = [
+      "3063459311_16322082781_1798355311136.mp4",
+      "3063459311_16322082781_1798355373917.mp4",
+      "3063459311_16322082781_1798356146966.mp4",
+      "3063459311_109877974698369_1798440927163.mp4",
+      "3063459311_119048529960596_1782731875596.mp4",
+      "3063459311_119048529960596_1782913472725.mp4",
+      "3063459311_119048529960596_1783257945821.mp4",
+      "3063459311_119048529960596_1783262181373.mp4",
+      "3063459311_119048529960596_1783340220472.mp4",
+      "3063459311_119048529960596_1783784910862.mp4",
+      "3063459311_134649509355224_1798523566527.mp4",
+      "3063459311_134649509355224_1798524542859.mp4"
+    ];
+    const video = document.getElementById("backgroundVideo");
+    const audio = document.getElementById("backgroundAudio");
+    const envelopeWrap = document.getElementById("envelopeWrap");
+    const openButton = document.getElementById("openButton");
+    const closeButton = document.getElementById("closeButton");
+    const letter = document.getElementById("loveLetter");
+    const hint = document.getElementById("hint");
+    const videoNote = document.getElementById("videoNote");
+    const audioNote = document.getElementById("audioNote");
+    let videoIndex = 0;
+    let failedVideos = 0;
+
+    audio.src = "anniversary-sound.mp4";
+    audio.addEventListener("error", () => {
+      audioNote.textContent = "Audio couldn't load. Keep anniversary-sound.mp4 beside index.html.";
+    });
+
+    function playVideo(index) {
+      videoIndex = index % videoFiles.length;
+      video.src = "../../Videos/Roblox/" + videoFiles[videoIndex];
+      video.load();
+    }
+
+    video.addEventListener("ended", () => playVideo(videoIndex + 1));
+    video.addEventListener("error", () => {
+      failedVideos += 1;
+      if (failedVideos < videoFiles.length) playVideo(videoIndex + 1);
+      else videoNote.textContent = "Keep your video clips in the Videos/Roblox folder to see them in the background.";
+    });
+
+    function setLetterOpen(isOpen) {
+      envelopeWrap.classList.toggle("is-open", isOpen);
+      openButton.setAttribute("aria-expanded", String(isOpen));
+      letter.setAttribute("aria-hidden", String(!isOpen));
+      hint.textContent = isOpen ? "Made with so much love 💕" : "Tap the envelope to open it ✨";
+      if (isOpen) {
+        closeButton.focus();
+        audio.play().catch(() => {
+          audioNote.textContent = "Tap the envelope again to start the background audio.";
+        });
+      } else {
+        audio.pause();
+        openButton.focus();
+      }
+    }
+
+    openButton.addEventListener("click", () => setLetterOpen(true));
+    closeButton.addEventListener("click", () => setLetterOpen(false));
+    playVideo(0);
+  </script>
+</body>
+</html>
